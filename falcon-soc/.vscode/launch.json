@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Falcon: demo (sample data + dashboard)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/falcon.py",
+      "args": ["demo"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Falcon: serve dashboard (localhost)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/falcon.py",
+      "args": ["serve"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Falcon: serve for VMware host access (0.0.0.0)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/falcon.py",
+      "args": ["serve", "--host", "0.0.0.0", "--no-browser"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Falcon: analyze samples",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/falcon.py",
+      "args": ["analyze", "samples", "--year", "2026"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Falcon: validate rules",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/falcon.py",
+      "args": ["validate-rules"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

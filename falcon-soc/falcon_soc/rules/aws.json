@@ -1,0 +1,967 @@
+[
+ {
+  "id": "FAL-AWS-001",
+  "title": "AWS root account used",
+  "severity": "high",
+  "attack": {
+   "id": "T1078.004",
+   "name": "Cloud Accounts",
+   "tactic": "Initial Access"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "Activity performed with the AWS root user.",
+  "remediation": "Stop using root for operations. Enable MFA, delete root access keys and use IAM roles. Investigate this activity.",
+  "match": {
+   "all": [
+    {
+     "field": "useridentity.type",
+     "op": "eq",
+     "value": "Root"
+    },
+    {
+     "field": "eventtype",
+     "op": "ne",
+     "value": "AwsServiceEvent"
+    }
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "userIdentity": {
+       "type": "Root",
+       "arn": "arn:aws:iam::111122223333:root"
+      },
+      "eventName": "ListBuckets"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "userIdentity": {
+       "type": "IAMUser",
+       "userName": "bob",
+       "arn": "arn:aws:iam::111122223333:user/bob"
+      },
+      "eventName": "ListBuckets"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-002",
+  "title": "Console login without MFA",
+  "severity": "medium",
+  "attack": {
+   "id": "T1078.004",
+   "name": "Cloud Accounts",
+   "tactic": "Initial Access"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "An IAM user or root signed in to the console without MFA.",
+  "remediation": "Require MFA for all console users (IAM policy condition aws:MultiFactorAuthPresent).",
+  "match": {
+   "all": [
+    {
+     "field": "eventname",
+     "op": "eq",
+     "value": "ConsoleLogin"
+    },
+    {
+     "field": "responseelements.consolelogin",
+     "op": "eq",
+     "value": "Success"
+    },
+    {
+     "field": "additionaleventdata.mfaused",
+     "op": "eq",
+     "value": "No"
+    },
+    {
+     "field": "useridentity.type",
+     "op": "in",
+     "value": [
+      "IAMUser",
+      "Root"
+     ]
+    }
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "userIdentity": {
+       "type": "IAMUser",
+       "userName": "bob",
+       "arn": "arn:aws:iam::111122223333:user/bob"
+      },
+      "responseElements": {
+       "ConsoleLogin": "Success"
+      },
+      "additionalEventData": {
+       "MFAUsed": "No"
+      },
+      "eventName": "ConsoleLogin"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "userIdentity": {
+       "type": "IAMUser",
+       "userName": "bob",
+       "arn": "arn:aws:iam::111122223333:user/bob"
+      },
+      "responseElements": {
+       "ConsoleLogin": "Success"
+      },
+      "additionalEventData": {
+       "MFAUsed": "Yes"
+      },
+      "eventName": "ConsoleLogin"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-003",
+  "title": "Repeated AWS console login failures",
+  "severity": "high",
+  "attack": {
+   "id": "T1110",
+   "name": "Brute Force",
+   "tactic": "Credential Access"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "Five or more failed console logins from the same source address within ten minutes.",
+  "remediation": "Enforce MFA and strong passwords on the targeted users and review whether any login then succeeded.",
+  "match": {
+   "all": [
+    {
+     "field": "eventname",
+     "op": "eq",
+     "value": "ConsoleLogin"
+    },
+    {
+     "field": "responseelements.consolelogin",
+     "op": "eq",
+     "value": "Failure"
+    }
+   ]
+  },
+  "threshold": {
+   "count": 5,
+   "window_s": 600,
+   "group_by": [
+    "src_ip"
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "userIdentity": {
+       "type": "IAMUser",
+       "userName": "bob",
+       "arn": "arn:aws:iam::111122223333:user/bob"
+      },
+      "responseElements": {
+       "ConsoleLogin": "Failure"
+      },
+      "eventName": "ConsoleLogin"
+     },
+     "repeat": 5,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "userIdentity": {
+       "type": "IAMUser",
+       "userName": "bob",
+       "arn": "arn:aws:iam::111122223333:user/bob"
+      },
+      "responseElements": {
+       "ConsoleLogin": "Failure"
+      },
+      "eventName": "ConsoleLogin"
+     },
+     "repeat": 2,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-004",
+  "title": "CloudTrail logging stopped or trail deleted",
+  "severity": "critical",
+  "attack": {
+   "id": "T1562.008",
+   "name": "Disable or Modify Cloud Logs",
+   "tactic": "Defense Evasion"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "StopLogging or DeleteTrail was called.",
+  "remediation": "Re-enable logging immediately, identify the principal, and rotate its credentials. Protect trails with SCPs and a log-archive account.",
+  "match": {
+   "field": "eventname",
+   "op": "in",
+   "value": [
+    "StopLogging",
+    "DeleteTrail"
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "eventName": "StopLogging"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "eventName": "StartLogging"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-005",
+  "title": "GuardDuty disabled or detached",
+  "severity": "high",
+  "attack": {
+   "id": "T1562.001",
+   "name": "Disable or Modify Tools",
+   "tactic": "Defense Evasion"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "A GuardDuty detector was deleted or monitoring was stopped.",
+  "remediation": "Re-enable GuardDuty and investigate who disabled it.",
+  "match": {
+   "field": "eventname",
+   "op": "in",
+   "value": [
+    "DeleteDetector",
+    "StopMonitoringMembers",
+    "DisassociateFromAdministratorAccount"
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "eventName": "DeleteDetector"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "eventName": "ListDetectors"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-006",
+  "title": "VPC flow logs or AWS Config recording removed",
+  "severity": "high",
+  "attack": {
+   "id": "T1562.008",
+   "name": "Disable or Modify Cloud Logs",
+   "tactic": "Defense Evasion"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "Network or configuration logging was deleted or stopped.",
+  "remediation": "Restore the logging configuration and review the principal's other recent actions.",
+  "match": {
+   "field": "eventname",
+   "op": "in",
+   "value": [
+    "DeleteFlowLogs",
+    "StopConfigurationRecorder",
+    "DeleteConfigurationRecorder"
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "eventName": "DeleteFlowLogs"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "eventName": "CreateFlowLogs"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-007",
+  "title": "IAM access key created",
+  "severity": "medium",
+  "attack": {
+   "id": "T1098.001",
+   "name": "Additional Cloud Credentials",
+   "tactic": "Persistence"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "A new long-lived access key was created.",
+  "remediation": "Confirm the key was requested. Prefer roles and short-lived credentials; delete unused keys.",
+  "match": {
+   "all": [
+    {
+     "field": "eventname",
+     "op": "eq",
+     "value": "CreateAccessKey"
+    },
+    {
+     "field": "errorcode",
+     "op": "exists",
+     "value": false
+    }
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "userIdentity": {
+       "type": "IAMUser",
+       "userName": "bob",
+       "arn": "arn:aws:iam::111122223333:user/bob"
+      },
+      "eventName": "CreateAccessKey"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "eventName": "ListAccessKeys"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-008",
+  "title": "AdministratorAccess policy attached",
+  "severity": "high",
+  "attack": {
+   "id": "T1098.003",
+   "name": "Additional Cloud Roles",
+   "tactic": "Privilege Escalation"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "The AWS-managed AdministratorAccess policy was attached to a user, role or group.",
+  "remediation": "Verify authorization; remove the attachment and grant least-privilege permissions instead.",
+  "match": {
+   "all": [
+    {
+     "field": "eventname",
+     "op": "in",
+     "value": [
+      "AttachUserPolicy",
+      "AttachRolePolicy",
+      "AttachGroupPolicy"
+     ]
+    },
+    {
+     "field": "requestparameters.policyarn",
+     "op": "endswith",
+     "value": "/AdministratorAccess"
+    }
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "requestParameters": {
+       "userName": "bob",
+       "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+      },
+      "eventName": "AttachUserPolicy"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "requestParameters": {
+       "userName": "bob",
+       "policyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+      },
+      "eventName": "AttachUserPolicy"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-009",
+  "title": "IAM policy with wildcard (*) actions created",
+  "severity": "high",
+  "attack": {
+   "id": "T1098.003",
+   "name": "Additional Cloud Roles",
+   "tactic": "Privilege Escalation"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "An inline or customer-managed policy grants Action \"*\".",
+  "remediation": "Replace the wildcard with the specific actions and resources required.",
+  "match": {
+   "all": [
+    {
+     "field": "eventname",
+     "op": "in",
+     "value": [
+      "PutUserPolicy",
+      "PutRolePolicy",
+      "PutGroupPolicy",
+      "CreatePolicy",
+      "CreatePolicyVersion"
+     ]
+    },
+    {
+     "field": "requestparameters.policydocument",
+     "op": "regex",
+     "value": "\"Action\"\\s*:\\s*(\\[\\s*)?\"\\*\""
+    }
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "requestParameters": {
+       "policyName": "x",
+       "policyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}"
+      },
+      "eventName": "PutUserPolicy"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "requestParameters": {
+       "policyName": "x",
+       "policyDocument": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"*\"}]}"
+      },
+      "eventName": "PutUserPolicy"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-010",
+  "title": "Security group opened to the whole internet",
+  "severity": "high",
+  "attack": {
+   "id": "T1562.007",
+   "name": "Disable or Modify Cloud Firewall",
+   "tactic": "Defense Evasion"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "An ingress rule allows 0.0.0.0/0 or ::/0.",
+  "remediation": "Restrict the rule to known source ranges or put the service behind a load balancer, VPN or SSM Session Manager.",
+  "match": {
+   "all": [
+    {
+     "field": "eventname",
+     "op": "eq",
+     "value": "AuthorizeSecurityGroupIngress"
+    },
+    {
+     "field": "req_json",
+     "op": "icontains_any",
+     "value": [
+      "0.0.0.0/0",
+      "::/0"
+     ]
+    }
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "requestParameters": {
+       "groupId": "sg-1",
+       "ipPermissions": {
+        "items": [
+         {
+          "ipProtocol": "tcp",
+          "fromPort": 22,
+          "toPort": 22,
+          "ipRanges": {
+           "items": [
+            {
+             "cidrIp": "0.0.0.0/0"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "eventName": "AuthorizeSecurityGroupIngress"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "requestParameters": {
+       "groupId": "sg-1",
+       "ipPermissions": {
+        "items": [
+         {
+          "ipProtocol": "tcp",
+          "fromPort": 22,
+          "toPort": 22,
+          "ipRanges": {
+           "items": [
+            {
+             "cidrIp": "10.0.0.0/8"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "eventName": "AuthorizeSecurityGroupIngress"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-011",
+  "title": "S3 bucket made public or public-access block removed",
+  "severity": "high",
+  "attack": {
+   "id": "T1530",
+   "name": "Data from Cloud Storage",
+   "tactic": "Collection"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "A bucket ACL or policy grants public access, or Block Public Access was deleted.",
+  "remediation": "Re-enable Block Public Access at account level and review the bucket policy and ACL.",
+  "match": {
+   "any": [
+    {
+     "field": "eventname",
+     "op": "eq",
+     "value": "DeletePublicAccessBlock"
+    },
+    {
+     "all": [
+      {
+       "field": "eventname",
+       "op": "in",
+       "value": [
+        "PutBucketAcl",
+        "PutBucketPolicy"
+       ]
+      },
+      {
+       "field": "req_json",
+       "op": "icontains_any",
+       "value": [
+        "AllUsers",
+        "AuthenticatedUsers",
+        "\"Principal\":\"*\""
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "requestParameters": {
+       "bucketName": "b",
+       "bucketPolicy": {
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Principal": "*",
+          "Action": "s3:GetObject"
+         }
+        ]
+       }
+      },
+      "eventName": "PutBucketPolicy"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "requestParameters": {
+       "bucketName": "b",
+       "bucketPolicy": {
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Principal": {
+           "AWS": "arn:aws:iam::111122223333:root"
+          },
+          "Action": "s3:GetObject"
+         }
+        ]
+       }
+      },
+      "eventName": "PutBucketPolicy"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-012",
+  "title": "Many secrets read in a short time",
+  "severity": "high",
+  "attack": {
+   "id": "T1555.006",
+   "name": "Cloud Secrets Management Stores",
+   "tactic": "Credential Access"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "Fifteen or more GetSecretValue calls by one principal within five minutes.",
+  "remediation": "Investigate the principal; rotate the secrets it could read and restrict access with resource policies.",
+  "match": {
+   "field": "eventname",
+   "op": "eq",
+   "value": "GetSecretValue"
+  },
+  "threshold": {
+   "count": 15,
+   "window_s": 300,
+   "group_by": [
+    "user"
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "eventName": "GetSecretValue"
+     },
+     "repeat": 15,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "eventName": "GetSecretValue"
+     },
+     "repeat": 2,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-013",
+  "title": "Burst of cloud discovery API calls",
+  "severity": "low",
+  "attack": {
+   "id": "T1580",
+   "name": "Cloud Infrastructure Discovery",
+   "tactic": "Discovery"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "One hundred or more List*/Describe* calls by one principal within five minutes. Automation also does this; check the identity.",
+  "remediation": "Confirm the caller is a known tool. If not, review the credential's origin and rotate it.",
+  "match": {
+   "field": "eventname",
+   "op": "regex",
+   "value": "^(List|Describe)"
+  },
+  "threshold": {
+   "count": 100,
+   "window_s": 300,
+   "group_by": [
+    "user"
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "eventName": "ListBuckets"
+     },
+     "repeat": 100,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "eventName": "ListBuckets"
+     },
+     "repeat": 5,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-014",
+  "title": "Burst of AWS access-denied errors",
+  "severity": "medium",
+  "attack": {
+   "id": "T1526",
+   "name": "Cloud Service Discovery",
+   "tactic": "Discovery"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "Twenty or more AccessDenied/UnauthorizedOperation errors by one principal within five minutes, a pattern of permission probing.",
+  "remediation": "Investigate the principal and its source address; credentials may be stolen and being tested.",
+  "match": {
+   "field": "errorcode",
+   "op": "in",
+   "value": [
+    "AccessDenied",
+    "Client.UnauthorizedOperation",
+    "UnauthorizedOperation"
+   ]
+  },
+  "threshold": {
+   "count": 20,
+   "window_s": 300,
+   "group_by": [
+    "user"
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "errorCode": "AccessDenied",
+      "eventName": "ListBuckets"
+     },
+     "repeat": 20,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "errorCode": "AccessDenied",
+      "eventName": "ListBuckets"
+     },
+     "repeat": 3,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-015",
+  "title": "KMS key disabled or scheduled for deletion",
+  "severity": "high",
+  "attack": {
+   "id": "T1485",
+   "name": "Data Destruction",
+   "tactic": "Impact"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "A KMS key was disabled or scheduled for deletion, which can make encrypted data unrecoverable.",
+  "remediation": "Cancel the deletion (CancelKeyDeletion) if unauthorized and investigate the principal.",
+  "match": {
+   "field": "eventname",
+   "op": "in",
+   "value": [
+    "ScheduleKeyDeletion",
+    "DisableKey"
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "eventName": "ScheduleKeyDeletion"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "eventName": "DescribeKey"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-AWS-016",
+  "title": "IAM user or console password created",
+  "severity": "medium",
+  "attack": {
+   "id": "T1136.003",
+   "name": "Create Account: Cloud Account",
+   "tactic": "Persistence"
+  },
+  "logsource": [
+   "cloudtrail"
+  ],
+  "description": "A new IAM user or login profile was created.",
+  "remediation": "Confirm a change request exists; remove the user if unauthorized and review credentials it created.",
+  "match": {
+   "all": [
+    {
+     "field": "eventname",
+     "op": "in",
+     "value": [
+      "CreateUser",
+      "CreateLoginProfile"
+     ]
+    },
+    {
+     "field": "errorcode",
+     "op": "exists",
+     "value": false
+    }
+   ]
+  },
+  "tests": {
+   "format": "cloudtrail",
+   "positive": [
+    {
+     "record": {
+      "requestParameters": {
+       "userName": "temp1"
+      },
+      "eventName": "CreateUser"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ],
+   "negative": [
+    {
+     "record": {
+      "eventName": "GetUser"
+     },
+     "repeat": 1,
+     "t": 0
+    }
+   ]
+  }
+ }
+]

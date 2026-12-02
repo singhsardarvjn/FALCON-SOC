@@ -1,0 +1,75 @@
+Nov 20 09:00:00 web01 sshd[1000]: Accepted publickey for bob from 192.0.2.10 port 40000 ssh2
+Nov 20 09:07:00 web01 sshd[1001]: Accepted publickey for alice from 192.0.2.11 port 40001 ssh2
+Nov 20 09:14:00 web01 sshd[1002]: Accepted publickey for bob from 192.0.2.12 port 40002 ssh2
+Nov 20 09:21:00 web01 sshd[1003]: Accepted publickey for deploy from 192.0.2.13 port 40003 ssh2
+Nov 20 09:28:00 web01 sshd[1004]: Accepted publickey for alice from 192.0.2.14 port 40004 ssh2
+Nov 20 09:35:00 web01 sshd[1005]: Accepted publickey for alice from 192.0.2.10 port 40005 ssh2
+Nov 20 09:42:00 web01 sshd[1006]: Accepted publickey for deploy from 192.0.2.11 port 40006 ssh2
+Nov 20 09:49:00 web01 sshd[1007]: Accepted publickey for alice from 192.0.2.12 port 40007 ssh2
+Nov 20 09:56:00 web01 sshd[1008]: Accepted publickey for bob from 192.0.2.13 port 40008 ssh2
+Nov 20 10:03:00 web01 sshd[1009]: Accepted publickey for deploy from 192.0.2.14 port 40009 ssh2
+Nov 20 10:10:00 web01 sshd[1010]: Accepted publickey for alice from 192.0.2.10 port 40010 ssh2
+Nov 20 10:17:00 web01 sshd[1011]: Accepted publickey for deploy from 192.0.2.11 port 40011 ssh2
+Nov 20 10:24:00 web01 sshd[1012]: Accepted publickey for alice from 192.0.2.12 port 40012 ssh2
+Nov 20 10:31:00 web01 sshd[1013]: Accepted publickey for alice from 192.0.2.13 port 40013 ssh2
+Nov 20 10:38:00 web01 sshd[1014]: Accepted publickey for alice from 192.0.2.14 port 40014 ssh2
+Nov 20 10:45:00 web01 sshd[1015]: Accepted publickey for bob from 192.0.2.10 port 40015 ssh2
+Nov 20 10:52:00 web01 sshd[1016]: Accepted publickey for bob from 192.0.2.11 port 40016 ssh2
+Nov 20 10:59:00 web01 sshd[1017]: Accepted publickey for alice from 192.0.2.12 port 40017 ssh2
+Nov 20 11:00:00 web01 sshd[2000]: Failed password for admin from 203.0.113.50 port 51000 ssh2
+Nov 20 11:00:07 web01 sshd[2001]: Failed password for root from 203.0.113.50 port 51001 ssh2
+Nov 20 11:00:14 web01 sshd[2002]: Failed password for root from 203.0.113.50 port 51002 ssh2
+Nov 20 11:00:21 web01 sshd[2003]: Failed password for admin from 203.0.113.50 port 51003 ssh2
+Nov 20 11:00:28 web01 sshd[2004]: Failed password for root from 203.0.113.50 port 51004 ssh2
+Nov 20 11:00:35 web01 sshd[2005]: Failed password for root from 203.0.113.50 port 51005 ssh2
+Nov 20 11:00:42 web01 sshd[2006]: Failed password for admin from 203.0.113.50 port 51006 ssh2
+Nov 20 11:00:49 web01 sshd[2007]: Failed password for root from 203.0.113.50 port 51007 ssh2
+Nov 20 11:00:56 web01 sshd[2008]: Failed password for root from 203.0.113.50 port 51008 ssh2
+Nov 20 11:01:03 web01 sshd[2009]: Failed password for admin from 203.0.113.50 port 51009 ssh2
+Nov 20 11:01:10 web01 sshd[2010]: Failed password for root from 203.0.113.50 port 51010 ssh2
+Nov 20 11:01:17 web01 sshd[2011]: Failed password for root from 203.0.113.50 port 51011 ssh2
+Nov 20 11:01:24 web01 sshd[2012]: Failed password for admin from 203.0.113.50 port 51012 ssh2
+Nov 20 11:01:31 web01 sshd[2013]: Failed password for root from 203.0.113.50 port 51013 ssh2
+Nov 20 11:01:38 web01 sshd[2014]: Failed password for root from 203.0.113.50 port 51014 ssh2
+Nov 20 11:01:45 web01 sshd[2015]: Failed password for admin from 203.0.113.50 port 51015 ssh2
+Nov 20 11:01:52 web01 sshd[2016]: Failed password for root from 203.0.113.50 port 51016 ssh2
+Nov 20 11:01:59 web01 sshd[2017]: Failed password for root from 203.0.113.50 port 51017 ssh2
+Nov 20 11:02:06 web01 sshd[2018]: Failed password for admin from 203.0.113.50 port 51018 ssh2
+Nov 20 11:02:13 web01 sshd[2019]: Failed password for root from 203.0.113.50 port 51019 ssh2
+Nov 20 11:02:20 web01 sshd[2020]: Failed password for root from 203.0.113.50 port 51020 ssh2
+Nov 20 11:02:27 web01 sshd[2021]: Failed password for admin from 203.0.113.50 port 51021 ssh2
+Nov 20 11:02:34 web01 sshd[2022]: Failed password for root from 203.0.113.50 port 51022 ssh2
+Nov 20 11:02:41 web01 sshd[2023]: Failed password for root from 203.0.113.50 port 51023 ssh2
+Nov 20 11:02:48 web01 sshd[2024]: Failed password for admin from 203.0.113.50 port 51024 ssh2
+Nov 20 11:02:55 web01 sshd[2025]: Failed password for root from 203.0.113.50 port 51025 ssh2
+Nov 20 11:03:02 web01 sshd[2026]: Failed password for root from 203.0.113.50 port 51026 ssh2
+Nov 20 11:03:09 web01 sshd[2027]: Failed password for admin from 203.0.113.50 port 51027 ssh2
+Nov 20 11:03:16 web01 sshd[2028]: Failed password for root from 203.0.113.50 port 51028 ssh2
+Nov 20 11:03:23 web01 sshd[2029]: Failed password for root from 203.0.113.50 port 51029 ssh2
+Nov 20 11:03:30 web01 sshd[2030]: Failed password for admin from 203.0.113.50 port 51030 ssh2
+Nov 20 11:03:37 web01 sshd[2031]: Failed password for root from 203.0.113.50 port 51031 ssh2
+Nov 20 11:03:44 web01 sshd[2032]: Failed password for root from 203.0.113.50 port 51032 ssh2
+Nov 20 11:03:51 web01 sshd[2033]: Failed password for admin from 203.0.113.50 port 51033 ssh2
+Nov 20 11:04:30 web01 sshd[2100]: Accepted password for admin from 203.0.113.50 port 51900 ssh2
+Nov 20 11:05:00 web01 useradd[2110]: new user: name=svc_update, UID=1005, GID=1005, home=/home/svc_update, shell=/bin/bash
+Nov 20 11:05:05 web01 usermod[2111]: add 'svc_update' to group 'sudo'
+Nov 20 11:05:30 web01 sudo[2112]:   admin : TTY=pts/1 ; PWD=/root ; USER=root ; COMMAND=/bin/bash
+Nov 20 11:06:00 web01 sshd[1018]: Accepted publickey for alice from 192.0.2.13 port 40018 ssh2
+Nov 20 11:06:00 web01 crontab[2113]: (admin) REPLACE (admin)
+Nov 20 11:13:00 web01 sshd[1019]: Accepted publickey for alice from 192.0.2.14 port 40019 ssh2
+Nov 20 11:20:00 web01 sshd[1020]: Accepted publickey for deploy from 192.0.2.10 port 40020 ssh2
+Nov 20 11:27:00 web01 sshd[1021]: Accepted publickey for bob from 192.0.2.11 port 40021 ssh2
+Nov 20 11:34:00 web01 sshd[1022]: Accepted publickey for alice from 192.0.2.12 port 40022 ssh2
+Nov 20 11:41:00 web01 sshd[1023]: Accepted publickey for deploy from 192.0.2.13 port 40023 ssh2
+Nov 20 11:48:00 web01 sshd[1024]: Accepted publickey for alice from 192.0.2.14 port 40024 ssh2
+Nov 20 13:00:00 web01 sshd[3000]: Failed password for invalid user test from 198.51.100.77 port 52000 ssh2
+Nov 20 13:00:20 web01 sshd[3001]: Failed password for invalid user oracle from 198.51.100.77 port 52001 ssh2
+Nov 20 13:00:40 web01 sshd[3002]: Failed password for invalid user postgres from 198.51.100.77 port 52002 ssh2
+Nov 20 13:01:00 web01 sshd[3003]: Failed password for invalid user ubuntu from 198.51.100.77 port 52003 ssh2
+Nov 20 13:01:20 web01 sshd[3004]: Failed password for invalid user git from 198.51.100.77 port 52004 ssh2
+Nov 20 13:01:40 web01 sshd[3005]: Failed password for invalid user jenkins from 198.51.100.77 port 52005 ssh2
+Nov 20 13:02:00 web01 sshd[3006]: Failed password for invalid user ftp from 198.51.100.77 port 52006 ssh2
+Nov 20 13:02:20 web01 sshd[3007]: Failed password for invalid user nagios from 198.51.100.77 port 52007 ssh2
+Nov 20 13:30:00 web01 sudo[3100]: pam_unix(sudo:auth): authentication failure; logname=bob uid=1001 euid=0 tty=/dev/pts/2 ruser=bob rhost=  user=bob
+Nov 20 13:30:10 web01 sudo[3101]: pam_unix(sudo:auth): authentication failure; logname=bob uid=1001 euid=0 tty=/dev/pts/2 ruser=bob rhost=  user=bob
+Nov 20 13:30:20 web01 sudo[3102]: pam_unix(sudo:auth): authentication failure; logname=bob uid=1001 euid=0 tty=/dev/pts/2 ruser=bob rhost=  user=bob

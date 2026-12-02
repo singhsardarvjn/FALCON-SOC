@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falcon SOC</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="logo">F</span> Falcon <b>SOC</b></div>
+    <div class="top-r"><span id="status" class="muted"></span> <span class="pill local">Local only</span></div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="banner" class="banner" hidden></div>
+
+  <section class="panel" id="new">
+    <h2>New analysis</h2>
+    <p class="muted">Upload logs you are authorized to analyze (auth/syslog, web access logs, AWS CloudTrail, Windows/SIEM CSV or JSON, sshd_config). Files stay on this computer.</p>
+    <div id="drop" class="drop" tabindex="0">
+      <strong>Drop files here</strong> or
+      <label class="link">choose files<input type="file" id="files" multiple hidden></label>
+    </div>
+    <ul id="filelist" class="files"></ul>
+    <div class="grid2">
+      <label>Name <input id="name" type="text" maxlength="80" placeholder="e.g. Web01 incident 20 Nov"></label>
+      <label>Year for syslog lines without a year <input id="year" type="number" min="2000" max="2100" placeholder="current year"></label>
+    </div>
+    <details class="opt"><summary>Custom JSON/CSV column mapping (optional)</summary>
+      <label>Map your column names, e.g. <code>user=actor.name, src_ip=client.ip, ts=when</code>
+        <input id="fmap" type="text" placeholder="field=column, field=column"></label>
+    </details>
+    <details class="opt"><summary>Scan my AWS account (read-only)</summary>
+      <label class="check"><input type="checkbox" id="aws"> Run read-only AWS posture scan with the credentials already configured on this computer</label>
+      <div class="grid2">
+        <label>AWS profile (optional) <input id="profile" type="text" placeholder="default"></label>
+        <label>Regions (optional, comma separated) <input id="regions" type="text" placeholder="all enabled regions"></label>
+      </div>
+      <p class="muted">Only List/Get/Describe calls are made. Use an account you own or are authorized to assess.</p>
+    </details>
+    <div class="row"><button id="go" class="btn primary">Analyze</button><span id="progress" class="muted" aria-live="polite"></span></div>
+  </section>
+
+  <section class="panel" id="runbar" hidden>
+    <div class="row between">
+      <label class="inline">Run <select id="runs"></select></label>
+      <div class="row"><span id="integrity" class="pill"></span>
+        <a class="btn" id="dl-html" target="_blank" rel="noopener">Report</a>
+        <a class="btn" id="dl-json">JSON</a><a class="btn" id="dl-csv">CSV</a><a class="btn" id="dl-audit">Audit log</a>
+        <button class="btn danger" id="del">Delete run</button></div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs" hidden>
+    <button data-tab="overview" class="on">Overview</button><button data-tab="detections">Detections</button>
+    <button data-tab="posture">Posture</button><button data-tab="attack">ATT&amp;CK</button>
+    <button data-tab="evidence">Evidence</button><button data-tab="rules">Rules</button>
+  </nav>
+
+  <section id="tab-overview" class="tab"></section>
+  <section id="tab-detections" class="tab" hidden></section>
+  <section id="tab-posture" class="tab" hidden></section>
+  <section id="tab-attack" class="tab" hidden></section>
+  <section id="tab-evidence" class="tab" hidden></section>
+  <section id="tab-rules" class="tab" hidden></section>
+  <p class="muted foot">Falcon SOC runs entirely on this computer. Findings come only from the data you supply; no detection does not prove no attack.</p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

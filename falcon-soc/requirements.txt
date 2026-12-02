@@ -1,0 +1,3 @@
+# Falcon SOC core needs only Python 3.9+ (standard library).
+# Optional, only for the AWS posture scan:
+boto3>=1.28

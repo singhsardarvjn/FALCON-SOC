@@ -1,0 +1,399 @@
+[
+ {
+  "id": "FAL-LNX-001",
+  "title": "SSH brute-force: many failed logins from one address",
+  "severity": "high",
+  "attack": {
+   "id": "T1110.001",
+   "name": "Password Guessing",
+   "tactic": "Credential Access"
+  },
+  "logsource": [
+   "auth"
+  ],
+  "description": "Eight or more failed SSH logins from the same source IP within five minutes.",
+  "remediation": "Block or rate-limit the source address, enforce key-only SSH, deploy fail2ban or equivalent, and check whether any login from this address later succeeded.",
+  "match": {
+   "all": [
+    {
+     "field": "action",
+     "op": "eq",
+     "value": "ssh_login"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "failure"
+    }
+   ]
+  },
+  "threshold": {
+   "count": 8,
+   "window_s": 300,
+   "group_by": [
+    "src_ip"
+   ]
+  },
+  "tests": {
+   "format": "auth",
+   "positive": [
+    {
+     "line": "Nov 20 10:00:01 web01 sshd[1201]: Failed password for root from 203.0.113.50 port 51000 ssh2",
+     "repeat": 8
+    }
+   ],
+   "negative": [
+    {
+     "line": "Nov 20 10:00:01 web01 sshd[1201]: Failed password for root from 203.0.113.50 port 51000 ssh2",
+     "repeat": 3
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-LNX-002",
+  "title": "SSH password spraying: one address tried many usernames",
+  "severity": "high",
+  "attack": {
+   "id": "T1110.003",
+   "name": "Password Spraying",
+   "tactic": "Credential Access"
+  },
+  "logsource": [
+   "auth"
+  ],
+  "description": "Five or more different usernames failed from the same source IP within ten minutes.",
+  "remediation": "Block the source, disable password authentication, and review accounts named in the attempts for weak or reused passwords.",
+  "match": {
+   "all": [
+    {
+     "field": "action",
+     "op": "eq",
+     "value": "ssh_login"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "failure"
+    }
+   ]
+  },
+  "threshold": {
+   "count": 5,
+   "window_s": 600,
+   "group_by": [
+    "src_ip"
+   ],
+   "distinct": "user"
+  },
+  "tests": {
+   "format": "auth",
+   "positive": [
+    "Nov 20 10:00:01 web01 sshd[1201]: Failed password for admin from 203.0.113.50 port 51000 ssh2",
+    "Nov 20 10:00:01 web01 sshd[1201]: Failed password for oracle from 203.0.113.50 port 51000 ssh2",
+    "Nov 20 10:00:01 web01 sshd[1201]: Failed password for git from 203.0.113.50 port 51000 ssh2",
+    "Nov 20 10:00:01 web01 sshd[1201]: Failed password for test from 203.0.113.50 port 51000 ssh2",
+    "Nov 20 10:00:01 web01 sshd[1201]: Failed password for ubuntu from 203.0.113.50 port 51000 ssh2"
+   ],
+   "negative": [
+    {
+     "line": "Nov 20 10:00:01 web01 sshd[1201]: Failed password for admin from 203.0.113.50 port 51000 ssh2",
+     "repeat": 5
+    }
+   ]
+  }
+ },
+ {
+  "id": "FAL-LNX-003",
+  "title": "SSH login succeeded after repeated failures from the same address",
+  "severity": "critical",
+  "attack": {
+   "id": "T1078",
+   "name": "Valid Accounts",
+   "tactic": "Initial Access"
+  },
+  "logsource": [
+   "auth"
+  ],
+  "description": "Five or more failed SSH logins followed by a successful login from the same IP within ten minutes: a guessed or stolen credential may have worked.",
+  "remediation": "Treat the account as compromised: terminate its sessions, reset credentials and keys, review commands run after the login, and block the source address.",
+  "sequence": {
+   "group_by": [
+    "src_ip"
+   ],
+   "window_s": 600,
+   "first": {
+    "count": 5,
+    "match": {
+     "all": [
+      {
+       "field": "action",
+       "op": "eq",
+       "value": "ssh_login"
+      },
+      {
+       "field": "outcome",
+       "op": "eq",
+       "value": "failure"
+      }
+     ]
+    }
+   },
+   "then": {
+    "match": {
+     "all": [
+      {
+       "field": "action",
+       "op": "eq",
+       "value": "ssh_login"
+      },
+      {
+       "field": "outcome",
+       "op": "eq",
+       "value": "success"
+      }
+     ]
+    }
+   }
+  },
+  "tests": {
+   "format": "auth",
+   "positive": [
+    {
+     "line": "Nov 20 10:00:01 web01 sshd[1201]: Failed password for alice from 203.0.113.50 port 51000 ssh2",
+     "repeat": 5
+    },
+    "Nov 20 10:00:40 web01 sshd[1210]: Accepted password for alice from 203.0.113.50 port 51010 ssh2"
+   ],
+   "negative": [
+    {
+     "line": "Nov 20 10:00:01 web01 sshd[1201]: Failed password for alice from 203.0.113.50 port 51000 ssh2",
+     "repeat": 2
+    },
+    "Nov 20 10:00:40 web01 sshd[1210]: Accepted password for alice from 203.0.113.50 port 51010 ssh2"
+   ]
+  }
+ },
+ {
+  "id": "FAL-LNX-004",
+  "title": "Direct root login over SSH",
+  "severity": "medium",
+  "attack": {
+   "id": "T1078",
+   "name": "Valid Accounts",
+   "tactic": "Initial Access"
+  },
+  "logsource": [
+   "auth"
+  ],
+  "description": "The root account logged in over SSH.",
+  "remediation": "Set PermitRootLogin no and require named accounts with sudo so actions are attributable.",
+  "match": {
+   "all": [
+    {
+     "field": "action",
+     "op": "eq",
+     "value": "ssh_login"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "success"
+    },
+    {
+     "field": "user",
+     "op": "eq",
+     "value": "root"
+    }
+   ]
+  },
+  "tests": {
+   "format": "auth",
+   "positive": [
+    "Nov 20 10:02:00 web01 sshd[1300]: Accepted publickey for root from 198.51.100.7 port 4444 ssh2"
+   ],
+   "negative": [
+    "Nov 20 10:02:00 web01 sshd[1300]: Accepted publickey for alice from 198.51.100.7 port 4444 ssh2"
+   ]
+  }
+ },
+ {
+  "id": "FAL-LNX-005",
+  "title": "Interactive root shell obtained with sudo",
+  "severity": "medium",
+  "attack": {
+   "id": "T1548.003",
+   "name": "Sudo and Sudo Caching",
+   "tactic": "Privilege Escalation"
+  },
+  "logsource": [
+   "auth"
+  ],
+  "description": "A user ran a shell as root through sudo.",
+  "remediation": "Confirm the activity was expected. Prefer sudo for specific commands and log sessions (sudo I/O logging or auditd).",
+  "match": {
+   "all": [
+    {
+     "field": "action",
+     "op": "eq",
+     "value": "sudo"
+    },
+    {
+     "field": "command",
+     "op": "regex",
+     "value": "^(/\\S*/)?(ba|z|da|k)?sh(\\s|$)"
+    }
+   ]
+  },
+  "tests": {
+   "format": "auth",
+   "positive": [
+    "Nov 20 10:05:00 web01 sudo:   alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/bin/bash"
+   ],
+   "negative": [
+    "Nov 20 10:05:00 web01 sudo:   alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update"
+   ]
+  }
+ },
+ {
+  "id": "FAL-LNX-006",
+  "title": "Repeated sudo authentication failures",
+  "severity": "medium",
+  "attack": {
+   "id": "T1548.003",
+   "name": "Sudo and Sudo Caching",
+   "tactic": "Privilege Escalation"
+  },
+  "logsource": [
+   "auth"
+  ],
+  "description": "Three or more sudo password failures by one user within five minutes.",
+  "remediation": "Contact the user. If unexpected, the account may be in the hands of someone guessing the sudo password.",
+  "match": {
+   "field": "action",
+   "op": "eq",
+   "value": "sudo_failure"
+  },
+  "threshold": {
+   "count": 3,
+   "window_s": 300,
+   "group_by": [
+    "user"
+   ]
+  },
+  "tests": {
+   "format": "auth",
+   "positive": [
+    {
+     "line": "Nov 20 10:06:00 web01 sudo: pam_unix(sudo:auth): authentication failure; logname=bob uid=1001 euid=0 tty=/dev/pts/1 ruser=bob rhost=  user=bob",
+     "repeat": 3
+    }
+   ],
+   "negative": [
+    "Nov 20 10:06:00 web01 sudo: pam_unix(sudo:auth): authentication failure; logname=bob uid=1001 euid=0 tty=/dev/pts/1 ruser=bob rhost=  user=bob"
+   ]
+  }
+ },
+ {
+  "id": "FAL-LNX-007",
+  "title": "New local user account created",
+  "severity": "medium",
+  "attack": {
+   "id": "T1136.001",
+   "name": "Create Account: Local Account",
+   "tactic": "Persistence"
+  },
+  "logsource": [
+   "auth"
+  ],
+  "description": "useradd created a local account.",
+  "remediation": "Verify the account has a change ticket. Remove it if unauthorized and check for added SSH keys.",
+  "match": {
+   "field": "action",
+   "op": "eq",
+   "value": "user_added"
+  },
+  "tests": {
+   "format": "auth",
+   "positive": [
+    "Nov 20 10:10:00 web01 useradd[2201]: new user: name=svc_backup, UID=1005, GID=1005, home=/home/svc_backup, shell=/bin/bash"
+   ],
+   "negative": [
+    "Nov 20 10:10:00 web01 sshd[2202]: Accepted publickey for alice from 198.51.100.7 port 4444 ssh2"
+   ]
+  }
+ },
+ {
+  "id": "FAL-LNX-008",
+  "title": "User added to a privileged group",
+  "severity": "high",
+  "attack": {
+   "id": "T1098",
+   "name": "Account Manipulation",
+   "tactic": "Persistence"
+  },
+  "logsource": [
+   "auth"
+  ],
+  "description": "A user was added to sudo, wheel, admin, adm or root.",
+  "remediation": "Confirm the change was authorized; remove the membership if not and audit actions by that user.",
+  "match": {
+   "all": [
+    {
+     "field": "action",
+     "op": "eq",
+     "value": "group_member_added"
+    },
+    {
+     "field": "group",
+     "op": "in",
+     "value": [
+      "sudo",
+      "wheel",
+      "admin",
+      "adm",
+      "root"
+     ]
+    }
+   ]
+  },
+  "tests": {
+   "format": "auth",
+   "positive": [
+    "Nov 20 10:11:00 web01 usermod[2210]: add 'svc_backup' to group 'sudo'"
+   ],
+   "negative": [
+    "Nov 20 10:11:00 web01 usermod[2210]: add 'svc_backup' to group 'developers'"
+   ]
+  }
+ },
+ {
+  "id": "FAL-LNX-009",
+  "title": "User crontab modified",
+  "severity": "low",
+  "attack": {
+   "id": "T1053.003",
+   "name": "Cron",
+   "tactic": "Persistence"
+  },
+  "logsource": [
+   "auth"
+  ],
+  "description": "A crontab was replaced; cron is a common persistence mechanism.",
+  "remediation": "Review the crontab entries for the named user and remove anything unfamiliar.",
+  "match": {
+   "field": "action",
+   "op": "eq",
+   "value": "crontab_modified"
+  },
+  "tests": {
+   "format": "auth",
+   "positive": [
+    "Nov 20 10:12:00 web01 crontab[2300]: (alice) REPLACE (alice)"
+   ],
+   "negative": [
+    "Nov 20 10:12:00 web01 CRON[2301]: (root) CMD (run-parts /etc/cron.hourly)"
+   ]
+  }
+ }
+]
